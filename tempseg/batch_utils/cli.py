@@ -20,6 +20,7 @@ def parser():
     p.add_argument('--validate-only', action='store_true', help='Check media/timestamps on CPU; no weight downloads or generation.')
     p.add_argument('--include-audit', action='store_true', help='Include temporal/model-input audit records in the result.')
     p.add_argument('--overwrite', action='store_true', help='Explicitly allow replacing existing output files.')
+    p.add_argument('--continue-on-error', action='store_true', help='Report a job whose video or model output fails and continue with the next job; exit 1 if any job failed.')
     return p
 
 def jobs(args, p):
@@ -64,17 +65,31 @@ def main(argv=None):
             for _, output in items:
                 if output.exists():
                     raise FileExistsError(f'Output already exists: {output}. Use --overwrite to replace it.')
+        from .media import InputError
+        from .models import InputErrorForModel
         engine = DataEnginePipeline()
+        failed = 0
         for kwargs, output in items:
-            if args.validate_only:
-                print(json.dumps(engine.inspect_inputs(**kwargs), allow_nan=False))
+            try:
+                if args.validate_only:
+                    print(json.dumps(engine.inspect_inputs(**kwargs), allow_nan=False))
+                    continue
+                result = engine.annotate(**kwargs, include_audit=args.include_audit, progress=lambda fraction, desc='': print(f'{fraction:.0%} {desc}', file=sys.stderr, flush=True))
+            except (InputError, InputErrorForModel) as error:
+                if not args.continue_on_error:
+                    raise
+                failed += 1
+                print(f'FLORA inference failed: {kwargs["video"]}: {error}', file=sys.stderr)
+                print(json.dumps({'video': str(kwargs['video']), 'output': None if args.validate_only else str(output), 'error': str(error)}))
                 continue
-            result = engine.annotate(**kwargs, include_audit=args.include_audit, progress=lambda fraction, desc='': print(f'{fraction:.0%} {desc}', file=sys.stderr, flush=True))
             payload = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + '\n'
             output.parent.mkdir(parents=True, exist_ok=True)
             with output.open('w' if args.overwrite else 'x') as f:
                 f.write(payload)
             print(json.dumps({'output': str(output), 'segments': len(result['segments'])}))
+        if failed:
+            print(f'FLORA inference failed: {failed} of {len(items)} jobs', file=sys.stderr)
+            return 1
         return 0
     except (OSError, ValueError, RuntimeError) as error:
         print(f'FLORA inference failed: {error}', file=sys.stderr)

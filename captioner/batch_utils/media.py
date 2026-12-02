@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -7,6 +8,13 @@ from .config import MAX_DURATION_S, MAX_DIMENSION, MAX_FRAME_COUNT
 
 class InputError(ValueError):
     pass
+
+@contextmanager
+def _decode_errors():
+    try:
+        yield
+    except av.error.FFmpegError as error:
+        raise InputError(f'The video could not be decoded: {error}') from error
 
 @dataclass(frozen=True)
 class Video:
@@ -23,7 +31,7 @@ class Video:
         return self.duration_us / 1000000
 
 def probe(path):
-    with av.open(str(path), options={'err_detect': 'explode'}) as container:
+    with _decode_errors(), av.open(str(path), options={'err_detect': 'explode'}) as container:
         if len(container.streams.video) != 1:
             raise InputError('Use a file containing one video stream.')
         stream = container.streams.video[0]
@@ -73,7 +81,7 @@ def decode_selected(video, wanted, canonical=False):
         return result
     if min(wanted) < 0 or max(wanted) >= len(video.pts_us):
         raise InputError('A requested source frame is outside the video.')
-    with av.open(str(video.path), options={'err_detect': 'explode'}) as container:
+    with _decode_errors(), av.open(str(video.path), options={'err_detect': 'explode'}) as container:
         stream = container.streams.video[0]
         stream.codec_context.thread_count = 1
         zero = None

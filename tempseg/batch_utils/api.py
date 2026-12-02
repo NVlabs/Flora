@@ -30,7 +30,10 @@ class DataEnginePipeline:
         for role, value in paths.items():
             if not isinstance(value, (str, Path)) or not str(value).strip():
                 raise InputError('Each camera path must be a nonempty local path.')
-            path = Path(value).expanduser().resolve(strict=True)
+            try:
+                path = Path(value).expanduser().resolve(strict=True)
+            except FileNotFoundError as error:
+                raise InputError(f'Camera file not found: {value}') from error
             if not path.is_file() or not 0 < path.stat().st_size <= MAX_UPLOAD_BYTES:
                 raise InputError('Each input must be a nonempty local video of at most 256 MiB.')
             videos[role] = probe(path)
