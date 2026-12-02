@@ -1,8 +1,8 @@
 {
   "files": {
     "batch_utils/README.md": {
-      "bytes": 4337,
-      "sha256": "f03e4f204b906db2b11a447585e09b6e01af5129a88b9123a5066087309f3007"
+      "bytes": 4724,
+      "sha256": "daeb78e26a0bd33608f44ba946cf6c895be6e903d213781f240c5c16fd8d2d5b"
     },
     "batch_utils/__init__.py": {
       "bytes": 91,
@@ -13,24 +13,24 @@
       "sha256": "28de248c91c00642578a541827361af9b0e5e049e4c61dd6ec1f9dc78580c24e"
     },
     "batch_utils/api.py": {
-      "bytes": 3600,
-      "sha256": "ec5e17b5b02c20a40e52beab7d5ebfd49e32129ef03eb918790df720b0d97177"
+      "bytes": 3747,
+      "sha256": "b668827187f68cd0cd2e8a021be99ff59b46a47fcfe12992e930889306bcf732"
     },
     "batch_utils/bootstrap.py": {
       "bytes": 679,
       "sha256": "83e49883136af2088038c6070303d0e89071a318e98252b40ff988230e491817"
     },
     "batch_utils/cli.py": {
-      "bytes": 4761,
-      "sha256": "9dc0256b45252d7512b1c69eb7eba3b681725d7c6109287dc3892ec9a9d668e1"
+      "bytes": 5632,
+      "sha256": "12e8f3a21be81c18260bb097cbd5e29392154ebe9b35f9b3907f5d719bc311c5"
     },
     "batch_utils/config.py": {
       "bytes": 503,
       "sha256": "0967244955e8f128e03cc6a85973a41d1571f78acf4a9bc6f91e6682781f9891"
     },
     "batch_utils/media.py": {
-      "bytes": 5135,
-      "sha256": "e0ee696b63f3171d5163aadb960322f422183981c3768efd76c409976f3fda5b"
+      "bytes": 5393,
+      "sha256": "17d331f721dd33b3b0f19fc55c17a06696b7b1f4bd5e6427e362e0875aed3672"
     },
     "batch_utils/models.json": {
       "bytes": 612,

@@ -44,7 +44,7 @@ Run from the repository root.
 | Check a video on CPU, no download | annotation | `python captioner/infer.py --video v.mp4 --profile human --validate-only` |
 | Timestamped instructions | annotation | `python captioner/infer.py --video v.mp4 --profile human --output v.json` |
 | Robot, three cameras | annotation | `python captioner/infer.py --video main.mp4 --left-wrist l.mp4 --right-wrist r.mp4 --profile yam --output v.json` |
-| Many videos | annotation | `python captioner/infer.py --input-jsonl jobs.jsonl --output-dir out/` |
+| Many videos | annotation | `python captioner/infer.py --input-jsonl jobs.jsonl --output-dir out/` (add `--continue-on-error` to skip failing videos) |
 | Success score 1–5 | rewarder | `python -m rewarder.batch_utils.terminal_reward --model nvidia/Flora-Rewarder --video v.mp4 --task "…" --with-rationale --output o.jsonl` |
 | Quality every 0.5 s | rewarder | `python -m rewarder.batch_utils.dense_reward --model nvidia/Flora-Rewarder --video v.mp4 --task "…" --output d.jsonl` |
 | Rubric scores (2 GPUs) | rewarder | `python -m rewarder.batch_utils.rubric_reward --model nvidia/Flora-Rewarder --jobs rubric.jsonl --output r.jsonl` |

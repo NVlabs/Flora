@@ -80,7 +80,12 @@ python infer.py --input-jsonl jobs.jsonl --output-dir results
 
 Jobs and predicted segments run sequentially; JSONL is not GPU batch scheduling.
 Existing outputs are preserved unless `--overwrite` is explicit. An error stops
-the command; successfully written earlier jobs remain available.
+the command; successfully written earlier jobs remain available. With
+`--continue-on-error`, a job whose video is invalid or undecodable, or whose model
+output is incomplete, is reported (a `{"video", "output", "error"}` line on stdout
+and `FLORA inference failed: …` on stderr) and the next job runs; no output file is
+written for it, and the command exits with code 1 if any job failed. Other errors,
+such as CUDA failures, still stop the command.
 
 ## Python usage
 
